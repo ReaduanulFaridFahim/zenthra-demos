@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24/7 AI Voice &amp; Invoice OCR Simulator — Zenthra Demos</title>
+  <style>
+    :root { --bg:#060a14; --surface:#0e1628; --s2:#152038; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --purple:#8b5cf6; --green:#10b981; --amber:#f59e0b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif; background:var(--bg); color:var(--text); padding:24px 16px 64px; }
+    .container { max-width:1100px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+    .logo { font-size:19px; font-weight:800; } .logo span { color:var(--purple); }
+    .back { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:8px 14px; border:1px solid var(--border); border-radius:8px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    @media(max-width:860px){ .grid { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .card h2 { font-size:19px; margin-bottom:8px; }
+    .card p.sub { font-size:13.5px; color:var(--muted); margin-bottom:18px; }
+    .btn { background:linear-gradient(135deg,var(--purple),var(--blue)); color:#fff; border:none; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; margin-bottom:16px; }
+    .log { background:var(--s2); border:1px solid var(--border); border-radius:12px; padding:16px; min-height:260px; font-size:13px; line-height:1.6; }
+    .msg { margin-bottom:10px; padding:8px 12px; border-radius:8px; }
+    .ai { background:rgba(139,92,246,0.14); border-left:3px solid var(--purple); }
+    .caller { background:rgba(59,130,246,0.12); border-left:3px solid var(--blue); }
+    .sys { background:rgba(16,185,129,0.12); border-left:3px solid var(--green); color:#a7f3d0; }
+    .warn { background:rgba(245,158,11,0.14); border-left:3px solid var(--amber); color:#fde68a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">ZENTHRA<span>AI SIMULATOR</span></div>
+      <a href="./index.html" class="back">← Back to Demo Hub</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>📞 24/7 AI Voice Receptionist (£1,450 + £395/mo)</h2>
+        <p class="sub">Simulates an after-hours missed call for a Clinic / Trade operator—qualifying and booking straight into HubSpot/Calendly.</p>
+        <button class="btn" onclick="runVoice()">▶ Simulate After-Hours Call</button>
+        <div class="log" id="voiceLog"><span style="color:var(--muted)">Click "Simulate After-Hours Call" to watch the AI receptionist handle a live booking...</span></div>
+      </div>
+
+      <div class="card">
+        <h2>🧾 Invoice &amp; Bill OCR Pipeline (£1,150 + £250/mo)</h2>
+        <p class="sub">Simulates parsing a supplier PDF invoice from email, matching against PO #4812, flagging a price hike, and pushing to Xero/Odoo.</p>
+        <button class="btn" onclick="runOcr()">▶ Simulate Supplier PDF Extraction</button>
+        <div class="log" id="ocrLog"><span style="color:var(--muted)">Click "Simulate Supplier PDF Extraction" to test automated PO validation...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function runVoice() {
+      const steps = [
+        ["ai", "<strong>AI Receptionist (0.4s):</strong> Good evening, thank you for calling Premier Dental &amp; Implant Clinic. Our front desk is closed right now, but I can book your appointment right away. Are you looking for a routine check-up or an urgent visit?"],
+        ["caller", "<strong>Caller:</strong> Hi, I need an emergency toothache slot tomorrow morning if anything is open."],
+        ["ai", "<strong>AI Receptionist (0.5s):</strong> I can certainly help with that. I have an emergency slot open tomorrow at 9:30 AM or 11:15 AM with Dr. Patel. Which works better for you?"],
+        ["caller", "<strong>Caller:</strong> 9:30 AM please. My name is Sarah Jenkins, 07700 900123."],
+        ["sys", "<strong>✅ CRM &amp; Calendar Synced:</strong> Booked Sarah Jenkins for 09:30 AM in Calendly/HubSpot + Instant SMS confirmation sent + £480 patient value recovered!"]
+      ];
+      const box = document.getElementById("voiceLog");
+      box.innerHTML = "";
+      steps.forEach((s, idx) => {
+        setTimeout(() => {
+          box.innerHTML += `<div class="msg ${s[0]}">${s[1]}</div>`;
+        }, idx * 700);
+      });
+    }
+
+    function runOcr() {
+      const steps = [
+        ["sys", "<strong>📥 Email Attachment Detected:</strong> <code>SUP-INV-90412.pdf</code> from Apex Wholesale Ltd."],
+        ["ai", "<strong>🤖 OCR Extracted:</strong> Invoice #90412 | Date: 2026-11-27 | PO Ref: #PO-4812 | Total: £4,820.00 (24 line items)."],
+        ["warn", "<strong>⚠️ Price Variance Flagged:</strong> SKU <code>VALVE-40MM</code> billed at £18.50/unit vs. £17.05 contracted on PO-4812 (+8.5% overcharge = £290.00)."],
+        ["sys", "<strong>✅ Xero / Odoo Draft Created:</strong> Draft Bill pushed for 1-click approval with Variance Note attached to Finance Slack!"]
+      ];
+      const box = document.getElementById("ocrLog");
+      box.innerHTML = "";
+      steps.forEach((s, idx) => {
+        setTimeout(() => {
+          box.innerHTML += `<div class="msg ${s[0]}">${s[1]}</div>`;
+        }, idx * 650);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>60-Second P&L Health Score — Zenthra Systems</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #101c36 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-link {
+      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--accent); }
+    .hero { text-align: center; max-width: 720px; margin: 0 auto 36px; }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14); color: #60a5fa;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      margin-bottom: 14px; border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 16px; }
+    .grid {
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;
+      margin-bottom: 8px; color: #e2e8f0;
+    }
+    .field label span.val { color: #60a5fa; font-weight: 700; }
+    select, input[type="number"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      outline: none; transition: border-color 0.2s;
+    }
+    select:focus, input[type="number"]:focus { border-color: var(--accent); }
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer; margin-top: 6px;
+    }
+    .score-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .score-ring {
+      width: 104px; height: 104px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 6px solid var(--green); background: rgba(16, 185, 129, 0.08);
+      flex-shrink: 0;
+    }
+    .score-num { font-size: 32px; font-weight: 800; line-height: 1; }
+    .score-lbl { font-size: 11px; text-transform: uppercase; color: var(--muted); margin-top: 4px; font-weight: 700; }
+    .grade-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 21px; font-weight: 800; margin-top: 4px; }
+    .findings {
+      background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 22px;
+    }
+    .findings h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.7px; color: #60a5fa; margin-bottom: 10px; }
+    .findings ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .findings li { font-size: 13.5px; color: #cbd5e1; padding-left: 18px; position: relative; }
+    .findings li::before { content: "→"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .cta-box { display: flex; flex-direction: column; gap: 10px; }
+    .btn-primary {
+      display: block; text-align: center; text-decoration: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+      font-weight: 700; font-size: 15px; padding: 14px 20px; border-radius: 10px;
+      box-shadow: 0 8px 24px var(--accent-glow); transition: transform 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border);
+      font-weight: 600; font-size: 14px; padding: 12px 18px; border-radius: 10px;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .footer {
+      text-align: center; margin-top: 40px; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">ZENTHRA<span>SYSTEMS</span></div>
+      <div class="nav-links">
+        <a href="https://zenthrasystems.com/bi-demo" class="nav-link">Live BI Cockpit →</a>
+        <a href="https://zenthrasystems.com" class="nav-link">Main Portal</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="pill">Free Executive Diagnostic Tool</div>
+      <h1>60-Second P&amp;L &amp; Margin Health Check</h1>
+      <p>Benchmark your gross margin, payroll load, and break-even buffer against top-quartile operators—and uncover hidden annual profit leaks.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">1. Your Monthly Numbers</div>
+
+        <div class="field">
+          <label for="industry">Industry Vertical</label>
+          <select id="industry">
+            <option value="ecom">eCommerce &amp; DTC Brand</option>
+            <option value="trades">Trades, Construction &amp; Logistics</option>
+            <option value="hospitality">Hospitality, Food &amp; Retail</option>
+            <option value="clinic">Dental, Medical &amp; Clinics</option>
+            <option value="b2b">B2B &amp; Professional Services</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="revenue">Monthly Revenue (£) <span class="val" id="revVal">£45,000</span></label>
+          <input type="number" id="revenue" value="45000" min="1000" step="1000">
+        </div>
+
+        <div class="field">
+          <label for="cogs">Direct Costs / COGS (% of Revenue) <span class="val" id="cogsVal">38%</span></label>
+          <input type="range" id="cogs" min="5" max="80" value="38">
+        </div>
+
+        <div class="field">
+          <label for="payroll">Payroll &amp; Subcontractors (% of Revenue) <span class="val" id="payVal">28%</span></label>
+          <input type="range" id="payroll" min="5" max="70" value="28">
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="overhead">Fixed Overheads (£/mo — Rent, SaaS, Utilities) <span class="val" id="ovhVal">£8,500</span></label>
+          <input type="number" id="overhead" value="8500" min="0" step="250">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Instant Margin Telemetry</span>
+          <span id="benchLabel" style="font-size: 11px; color: #60a5fa;">Benchmark: eCommerce &amp; DTC</span>
+        </div>
+
+        <div class="score-header">
+          <div class="score-ring" id="scoreRing">
+            <div class="score-num" id="scoreNum">76</div>
+            <div class="score-lbl">/ 100</div>
+          </div>
+          <div>
+            <div class="grade-badge" id="gradeBadge">GRADE B+ • HEALTHY</div>
+            <h2 id="headline" style="font-size: 19px; font-weight: 700; margin-bottom: 4px;">Solid Unit Economics, Moderate Overhead Drag</h2>
+            <p id="subhead" style="font-size: 13px; color: var(--muted);">Optimizing direct cost &amp; overhead ratios unlocks immediate cash surplus.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Gross Margin</div>
+            <div class="kpi-value" id="kpiGm">62.0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Monthly Net Profit</div>
+            <div class="kpi-value" id="kpiNet">£6,800</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Break-Even Revenue</div>
+            <div class="kpi-value" id="kpiBe">£25,000/mo</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Est. Annual Margin Leak</div>
+            <div class="kpi-value" id="kpiLeak" style="color: #f59e0b;">£16,200/yr</div>
+          </div>
+        </div>
+
+        <div class="findings">
+          <h3>Priority Diagnostic Findings</h3>
+          <ul id="findingsList"></ul>
+        </div>
+
+        <div class="cta-box">
+          <a href="#" id="bookCta" class="btn-primary">Book 48-Hour Full P&amp;L Diagnostic (£495) →</a>
+          <a href="https://zenthrasystems.com/bi-demo" class="btn-secondary">Preview Live Executive BI Cockpit</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Zenthra Systems Ltd • London, UK • Engineering-Led BI &amp; Financial Telemetry
+    </div>
+  </div>
+
+  <script>
+    const BENCHMARKS = {
+      ecom:        { name: "eCommerce & DTC", targetGm: 65, targetPay: 22, targetNet: 18 },
+      trades:      { name: "Trades & Logistics", targetGm: 48, targetPay: 26, targetNet: 14 },
+      hospitality: { name: "Hospitality & Retail", targetGm: 66, targetPay: 30, targetNet: 15 },
+      clinic:      { name: "Dental & Clinics", targetGm: 72, targetPay: 32, targetNet: 22 },
+      b2b:         { name: "B2B Services", targetGm: 75, targetPay: 38, targetNet: 24 }
+    };
+
+    const fmtGBP = (n) => "£" + Math.round(n).toLocaleString("en-GB");
+
+    function update() {
+      const ind = document.getElementById("industry").value;
+      const b = BENCHMARKS[ind];
+      const rev = Math.max(1000, parseFloat(document.getElementById("revenue").value) || 0);
+      const cogsPct = parseFloat(document.getElementById("cogs").value);
+      const payPct = parseFloat(document.getElementById("payroll").value);
+      const ovh = Math.max(0, parseFloat(document.getElementById("overhead").value) || 0);
+
+      document.getElementById("revVal").textContent = fmtGBP(rev);
+      document.getElementById("cogsVal").textContent = cogsPct + "%";
+      document.getElementById("payVal").textContent = payPct + "%";
+      document.getElementById("ovhVal").textContent = fmtGBP(ovh);
+      document.getElementById("benchLabel").textContent = "Benchmark: " + b.name;
+
+      const gmPct = 100 - cogsPct;
+      const contribPct = Math.max(1, 100 - cogsPct - payPct);
+      const netProfit = rev * (contribPct / 100) - ovh;
+      const netPct = (netProfit / rev) * 100;
+      const breakEven = ovh / (contribPct / 100);
+
+      // Benchmark comparison for annual margin leak
+      const targetNetCash = rev * (b.targetNet / 100);
+      const monthlyLeak = Math.max(0, targetNetCash - netProfit);
+      const annualLeak = monthlyLeak * 12;
+
+      // Health score 0-100
+      let score = 50 + (netPct - b.targetNet) * 1.8 + (gmPct - b.targetGm) * 0.7 - (payPct > b.targetPay ? (payPct - b.targetPay) * 0.8 : 0);
+      score = Math.max(12, Math.min(98, Math.round(score)));
+
+      const ring = document.getElementById("scoreRing");
+      const badge = document.getElementById("gradeBadge");
+      const headline = document.getElementById("headline");
+      const subhead = document.getElementById("subhead");
+
+      let color = "#10b981", bg = "rgba(16, 185, 129, 0.12)", grade = "GRADE A • ELITE";
+      if (score >= 80) {
+        color = "#10b981"; bg = "rgba(16, 185, 129, 0.14)"; grade = "GRADE A • TOP QUARTILE";
+        headline.textContent = "Strong Cash Engine Ready for Scale";
+        subhead.textContent = "Your margins outperform industry peers—focus on automated BI forecasting.";
+      } else if (score >= 62) {
+        color = "#3b82f6"; bg = "rgba(59, 130, 246, 0.14)"; grade = "GRADE B • SOLID";
+        headline.textContent = "Healthy Core, Recoverable Margin Upside";
+        subhead.textContent = "Tightening direct costs or overhead drag can boost annual net cash.";
+      } else if (score >= 42) {
+        color = "#f59e0b"; bg = "rgba(245, 158, 11, 0.14)"; grade = "GRADE C • MARGIN PRESSURE";
+        headline.textContent = "Profit Compression Detected";
+        subhead.textContent = "A line-item P&L audit is recommended to isolate cost creep immediately.";
+      } else {
+        color = "#ef4444"; bg = "rgba(239, 68, 68, 0.14)"; grade = "GRADE D • CRITICAL LEAK";
+        headline.textContent = "High Cash-Burn Risk — Immediate Audit Needed";
+        subhead.textContent = "Fixed costs and COGS are absorbing operating margin.";
+      }
+
+      ring.style.borderColor = color;
+      ring.style.background = bg;
+      document.getElementById("scoreNum").textContent = score;
+      badge.textContent = grade;
+      badge.style.color = color;
+      badge.style.background = bg;
+
+      document.getElementById("kpiGm").textContent = gmPct.toFixed(1) + "%";
+      const kpiNetEl = document.getElementById("kpiNet");
+      kpiNetEl.textContent = fmtGBP(netProfit) + " (" + netPct.toFixed(1) + "%)";
+      kpiNetEl.style.color = netProfit >= 0 ? "#10b981" : "#ef4444";
+      document.getElementById("kpiBe").textContent = fmtGBP(breakEven) + "/mo";
+      document.getElementById("kpiLeak").textContent = fmtGBP(annualLeak) + "/yr";
+
+      const findings = [];
+      if (gmPct < b.targetGm) {
+        findings.push(`Gross margin (${gmPct.toFixed(1)}%) sits ${(b.targetGm - gmPct).toFixed(1)} pts below ${b.name} top-quartile (${b.targetGm}%). Audit supplier pricing & SKU mix.`);
+      } else {
+        findings.push(`Gross margin (${gmPct.toFixed(1)}%) beats the ${b.name} benchmark (${b.targetGm}%).`);
+      }
+      if (payPct > b.targetPay) {
+        findings.push(`Payroll load (${payPct}%) is ${(payPct - b.targetPay).toFixed(1)} pts above target (${b.targetPay}%)—review utilization & subcontractor mix.`);
+      } else {
+        findings.push(`Payroll ratio (${payPct}%) is disciplined against your ${b.targetPay}% benchmark.`);
+      }
+      findings.push(`Break-even sits at ${fmtGBP(breakEven)}/mo (${Math.round((breakEven / rev) * 100)}% of current revenue). ${annualLeak > 0 ? "Closing the benchmark gap recovers ~" + fmtGBP(annualLeak) + "/yr." : "You are operating ahead of benchmark cash efficiency."}`);
+
+      document.getElementById("findingsList").innerHTML = findings.map(f => `<li>${f}</li>`).join("");
+
+      const subj = encodeURIComponent(`48-Hour P&L Diagnostic Request — Score ${score}/100 (${b.name})`);
+      const body = encodeURIComponent(
+        `Hi Readuanul & Zenthra Systems Team,\n\n` +
+        `I just ran our 60-Second P&L Health Check on zenthrasystems.com/pnl-check:\n` +
+        `• Industry: ${b.name}\n` +
+        `• Monthly Revenue: ${fmtGBP(rev)}\n` +
+        `• Gross Margin: ${gmPct.toFixed(1)}%\n` +
+        `• Net Profit: ${fmtGBP(netProfit)} (${netPct.toFixed(1)}%)\n` +
+        `• Health Score: ${score}/100 | Est. Annual Leak: ${fmtGBP(annualLeak)}/yr\n\n` +
+        `Please send over the invoice/intake details for the £495 48-Hour Automated P&L & Cash-Flow Diagnostic.`
+      );
+      document.getElementById("bookCta").href = `mailto:connect.zenthra@gmail.com?subject=${subj}&body=${body}`;
+    }
+
+    ["industry", "revenue", "cogs", "payroll", "overhead"].forEach(id => {
+      document.getElementById(id).addEventListener("input", update);
+    });
+    update();
+  </script>
+</body>
+</html>

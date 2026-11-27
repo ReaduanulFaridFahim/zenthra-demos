@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenthra Systems — Live Interactive Demo Hub</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0d1424;
+      --surface-2: #131d33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #111c38 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 24px 16px 72px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 44px;
+    }
+    .logo { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--blue); }
+    .top-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .currency-select {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-top {
+      background: var(--blue); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+      padding: 9px 16px; border-radius: 8px;
+    }
+    .hero { text-align: center; max-width: 780px; margin: 0 auto 48px; }
+    .badge {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(30px, 4.5vw, 46px); font-weight: 800; letter-spacing: -1px; margin-bottom: 14px; }
+    .hero p { font-size: 17px; color: var(--muted); }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; margin-bottom: 48px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .card-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.7px; padding: 4px 10px; border-radius: 6px; margin-bottom: 14px; width: fit-content;
+    }
+    .tag-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .tag-green { background: rgba(16,185,129,0.15); color: #34d399; }
+    .tag-purple { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+    .tag-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .price-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 14px; border-top: 1px solid var(--border); margin-bottom: 16px;
+      font-size: 13px; color: var(--muted);
+    }
+    .price-val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .btn-demo {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    }
+    .btn-demo:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .guarantee {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px 28px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer { text-align: center; margin-top: 44px; font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">ZENTHRA<span>DEMOS</span></div>
+      <div class="top-right">
+        <select id="currency" class="currency-select" aria-label="Select Currency">
+          <option value="GBP">UK — GBP (£)</option>
+          <option value="USD">USA — USD ($)</option>
+          <option value="EUR">Europe — EUR (€)</option>
+          <option value="AUD">Australia — AUD (A$)</option>
+        </select>
+        <a href="https://zenthrasystems.com" class="btn-top">Main Portal →</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="badge">London HQ • UK / US / EU / AU / CA</div>
+      <h1>Test Our Live BI, AI &amp; Automation Systems</h1>
+      <p>Don't take our word for it—click into any live interactive cockpit, calculator, or AI workflow simulator below to see exactly what we build in 48 hours to 7 days.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <span class="card-tag tag-blue">Flagship BI Demo</span>
+          <h2>Executive Power BI &amp; Margin Cockpit</h2>
+          <p>Switch between live <strong>eCommerce DTC</strong>, <strong>Hotel &amp; Hospitality</strong>, and <strong>Dental/Clinic</strong> telemetry views—tracking Net Margin, CAC, LTV, and SKU leaks.</p>
+        </div>
+        <div>
+          <div class="price-row"><span>5–7 Day Sprint</span><span class="price-val" data-gbp="1450">£1,450</span></div>
+          <a href="./bi-cockpit.html" class="btn-demo">Launch Live BI Cockpit →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-tag tag-green">Free Interactive Tool</span>
+          <h2>60-Second P&amp;L Health Check</h2>
+          <p>Enter your monthly revenue, COGS %, payroll %, and overhead to benchmark your Gross Margin and uncover hidden annual profit leaks.</p>
+        </div>
+        <div>
+          <div class="price-row"><span>48h Full Diagnostic</span><span class="price-val" data-gbp="495">£495</span></div>
+          <a href="./pnl-check.html" class="btn-demo">Run P&amp;L Calculator →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-tag tag-purple">Free ROI Calculator</span>
+          <h2>AI &amp; Admin Time-Leak Audit</h2>
+          <p>Calculate how much payroll and missed-call revenue your team loses weekly—and get routed to your highest-ROI automation blueprint.</p>
+        </div>
+        <div>
+          <div class="price-row"><span>72h Audit (100% Credited)</span><span class="price-val" data-gbp="495">£495</span></div>
+          <a href="./ai-audit.html" class="btn-demo">Calculate AI ROI →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-tag tag-purple">Interactive Simulator</span>
+          <h2>24/7 AI Voice Receptionist &amp; Invoice OCR</h2>
+          <p>Simulate a live missed-call AI booking conversation and watch a supplier PDF invoice auto-parse into Xero/Odoo with price-variance alerts.</p>
+        </div>
+        <div>
+          <div class="price-row"><span>5-Day Deployment</span><span class="price-val" data-gbp="1150">From £1,150</span></div>
+          <a href="./ai-demos.html" class="btn-demo">Test AI Voice &amp; OCR →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-tag tag-amber">48-Hour Web Build</span>
+          <h2>Turnkey Mobile Storefront &amp; Ordering</h2>
+          <p>Experience a sub-1s mobile storefront with 1-click WhatsApp checkout, Google Maps integration, and automated 5-star review collection.</p>
+        </div>
+        <div>
+          <div class="price-row"><span>48-Hour Launch</span><span class="price-val" data-gbp="299">£299</span></div>
+          <a href="https://zenthrasystems.com/demo" target="_blank" class="btn-demo">Open Mobile Demo →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="guarantee">
+      <div>
+        <strong style="font-size: 16px;">100% Client Ownership Guarantee</strong>
+        <p style="font-size: 13.5px; color: var(--muted);">You own every dashboard, ETL pipeline, AI workflow, and line of code. Zero vendor lock-in.</p>
+      </div>
+      <a href="mailto:connect.zenthra@gmail.com?subject=Zenthra%20Demo%20Inquiry" class="btn-top">Book a Sprint / Request Custom Demo →</a>
+    </div>
+
+    <div class="footer">
+      Zenthra Systems Ltd • 71–75 Shelton Street, Covent Garden, London • UK/EU GDPR Compliant
+    </div>
+  </div>
+
+  <script>
+    const RATES = {
+      GBP: { sym: "£", mult: 1 },
+      USD: { sym: "$", mult: 1.30 },
+      EUR: { sym: "€", mult: 1.18 },
+      AUD: { sym: "A$", mult: 1.98 }
+    };
+    document.getElementById("currency").addEventListener("change", (e) => {
+      const r = RATES[e.target.value];
+      document.querySelectorAll(".price-val").forEach(el => {
+        const gbp = parseFloat(el.dataset.gbp);
+        const converted = Math.round((gbp * r.mult) / 5) * 5;
+        const prefix = el.textContent.startsWith("From ") ? "From " : "";
+        el.textContent = prefix + r.sym + converted.toLocaleString();
+      });
+    });
+  </script>
+</body>
+</html>

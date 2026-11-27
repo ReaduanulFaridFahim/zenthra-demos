@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI &amp; Admin Time-Leak Calculator — Zenthra Systems</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #17153b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-link {
+      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .nav-link:hover { color: var(--text); border-color: var(--accent); }
+    .hero { text-align: center; max-width: 740px; margin: 0 auto 36px; }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16); color: #c4b5fd;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      margin-bottom: 14px; border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin-bottom: 20px; display: flex; justify-content: space-between;
+    }
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;
+      margin-bottom: 8px; color: #e2e8f0;
+    }
+    .field label span.val { color: #a78bfa; font-weight: 700; }
+    select, input[type="number"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      outline: none;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; margin-top: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 22px; }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .route-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px; padding: 18px; margin-bottom: 20px;
+    }
+    .route-badge {
+      display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.6px; color: #c4b5fd; margin-bottom: 6px;
+    }
+    .findings {
+      background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 22px;
+    }
+    .findings h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.7px; color: #60a5fa; margin-bottom: 10px; }
+    .findings ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .findings li { font-size: 13.5px; color: #cbd5e1; padding-left: 18px; position: relative; }
+    .findings li::before { content: "→"; position: absolute; left: 0; color: var(--purple); font-weight: 700; }
+    .cta-box { display: flex; flex-direction: column; gap: 10px; }
+    .btn-primary {
+      display: block; text-align: center; text-decoration: none;
+      background: linear-gradient(135deg, #6366f1, #2563eb); color: #fff;
+      font-weight: 700; font-size: 15px; padding: 14px 20px; border-radius: 10px;
+    }
+    .btn-secondary {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border);
+      font-weight: 600; font-size: 14px; padding: 12px 18px; border-radius: 10px;
+    }
+    .footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">ZENTHRA<span>SYSTEMS</span></div>
+      <div class="nav-links">
+        <a href="https://zenthrasystems.com/pnl-check" class="nav-link">P&amp;L Health Check</a>
+        <a href="https://zenthrasystems.com/bi-demo" class="nav-link">Live BI Cockpit</a>
+        <a href="https://zenthrasystems.com" class="nav-link">Main Portal</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="pill">72-Hour AI &amp; Automation ROI Calculator</div>
+      <h1>AI &amp; Admin Time-Leak Calculator</h1>
+      <p>Quantify how much annual payroll and missed-lead revenue your team loses to manual spreadsheets, unanswered calls, and inbox triage—and get your exact 5-day automation blueprint.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">1. Your Operational Inputs</div>
+
+        <div class="field">
+          <label for="industry">Industry Vertical</label>
+          <select id="industry">
+            <option value="trades">Trades, Construction &amp; Home Services</option>
+            <option value="clinic">Dental, Medical &amp; Clinics</option>
+            <option value="ecom">eCommerce &amp; DTC Brand</option>
+            <option value="b2b">B2B Agency &amp; Professional Services</option>
+            <option value="hospitality">Hospitality, Wholesale &amp; Logistics</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="adminHrs">Weekly Manual Admin Hours (Team Total) <span class="val" id="hrsVal">25 hrs/wk</span></label>
+          <input type="range" id="adminHrs" min="2" max="120" value="25">
+        </div>
+
+        <div class="field">
+          <label for="hourlyCost">Fully Loaded Ops / Admin Hourly Cost (£) <span class="val" id="costVal">£28/hr</span></label>
+          <input type="number" id="hourlyCost" value="28" min="12" max="150">
+        </div>
+
+        <div class="field">
+          <label for="missedLeads">Missed Calls or Slow (&gt;15m) Lead Replies / Week <span class="val" id="missedVal">12 / wk</span></label>
+          <input type="range" id="missedLeads" min="0" max="60" value="12">
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="bottleneck">Primary Operational Bottleneck</label>
+          <select id="bottleneck">
+            <option value="calls">Missed Calls &amp; Slow Lead Follow-Ups</option>
+            <option value="sheets">Manual Spreadsheets, Invoices &amp; Reporting</option>
+            <option value="margins">Unclear Margins &amp; Cash Flow</option>
+            <option value="support">Customer Support &amp; Ticket Overload</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Automation ROI Telemetry</span>
+          <span id="scoreBadge" style="color: #10b981;">Urgency: 88/100</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Recoverable Admin Payroll</div>
+            <div class="kpi-value" id="kpiAdmin" style="color: #60a5fa;">£23,660/yr</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Missed-Lead Revenue Leak</div>
+            <div class="kpi-value" id="kpiLeads" style="color: #f59e0b;">£81,120/yr</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Annual Value Unlocked</div>
+            <div class="kpi-value" id="kpiTotal" style="color: #10b981;">£104,780/yr</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">£495 Audit Payback</div>
+            <div class="kpi-value" id="kpiPayback">~2 Days</div>
+          </div>
+        </div>
+
+        <div class="route-box">
+          <div class="route-badge" id="routeBadge">Recommended Starting Sprint</div>
+          <h2 id="routeTitle" style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">£495 AI &amp; Operations Bottleneck Audit (72h • 100% Credited)</h2>
+          <p id="routeDesc" style="font-size: 13px; color: #cbd5e1;">Includes a full workflow audit, ROI roadmap, and 1 working mini-automation prototype delivered in 72 hours.</p>
+        </div>
+
+        <div class="findings">
+          <h3>Your Custom Automation Blueprint</h3>
+          <ul id="findingsList"></ul>
+        </div>
+
+        <div class="cta-box">
+          <a href="#" id="primaryCta" class="btn-primary">Book 72h AI &amp; Ops Audit (£495, 100% Credited) →</a>
+          <a href="https://zenthrasystems.com/pnl-check" class="btn-secondary">Run 60-Second P&amp;L Margin Check</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Zenthra Systems Ltd • London, UK • UK/EU GDPR Compliant • 100% Client Ownership
+    </div>
+  </div>
+
+  <script>
+    const IND_DATA = {
+      trades:      { name: "Trades & Home Services", avgDeal: 650, sprint: "24/7 AI Voice Receptionist (£1,450 + £395/mo)" },
+      clinic:      { name: "Dental & Medical Clinics", avgDeal: 480, sprint: "24/7 AI Voice Receptionist (£1,450 + £395/mo)" },
+      ecom:        { name: "eCommerce & DTC", avgDeal: 120, sprint: "Executive Power BI Sprint (£1,450) + AI Support (£1,250)" },
+      b2b:         { name: "B2B Agency & Services", avgDeal: 2400, sprint: "Automated B2B Lead Engine (£1,250 + £450/mo)" },
+      hospitality: { name: "Hospitality & Logistics", avgDeal: 350, sprint: "Document OCR (£1,150) + ERP Integration (£1,950+)" }
+    };
+
+    const fmtGBP = (n) => "£" + Math.round(n).toLocaleString("en-GB");
+
+    function update() {
+      const ind = document.getElementById("industry").value;
+      const meta = IND_DATA[ind];
+      const hrs = parseFloat(document.getElementById("adminHrs").value);
+      const cost = Math.max(10, parseFloat(document.getElementById("hourlyCost").value) || 28);
+      const missed = parseFloat(document.getElementById("missedLeads").value);
+      const bn = document.getElementById("bottleneck").value;
+
+      document.getElementById("hrsVal").textContent = hrs + " hrs/wk";
+      document.getElementById("costVal").textContent = "£" + cost + "/hr";
+      document.getElementById("missedVal").textContent = missed + " / wk";
+
+      const adminSavings = hrs * cost * 52 * 0.65;
+      const leadLeak = missed * 52 * 0.20 * meta.avgDeal;
+      const totalLeak = adminSavings + leadLeak;
+      const paybackDays = Math.max(1, Math.round(495 / Math.max(1, totalLeak / 365)));
+      const urgency = Math.min(98, Math.max(30, Math.round((totalLeak / 2500) * 10)));
+
+      document.getElementById("kpiAdmin").textContent = fmtGBP(adminSavings) + "/yr";
+      document.getElementById("kpiLeads").textContent = fmtGBP(leadLeak) + "/yr";
+      document.getElementById("kpiTotal").textContent = fmtGBP(totalLeak) + "/yr";
+      document.getElementById("kpiPayback").textContent = "~" + paybackDays + (paybackDays === 1 ? " Day" : " Days");
+      document.getElementById("scoreBadge").textContent = "Urgency: " + urgency + "/100";
+
+      const isPnlRoute = (bn === "margins");
+      const routeTitle = document.getElementById("routeTitle");
+      const routeDesc = document.getElementById("routeDesc");
+      const primaryCta = document.getElementById("primaryCta");
+
+      let prototypeText = "Deploy a live missed-call SMS callback & calendar qualifier webhook in 72 hours.";
+      if (bn === "sheets") prototypeText = "Build an automated PDF/CSV-to-Xero/Slack daily digest prototype in 72 hours.";
+      if (bn === "support") prototypeText = "Deploy a live RAG FAQ/support auto-triager connected to your inbox in 72 hours.";
+      if (bn === "margins") prototypeText = "Deliver a complete 6–12 month P&L margin leak & 90-day cash runway diagnostic in 48 hours.";
+
+      if (isPnlRoute) {
+        routeTitle.textContent = "£495 Small Business P&L & Cash-Flow Diagnostic (48h)";
+        routeDesc.textContent = "Isolates cost creep, unprofitable products/jobs, and models your 90-day cash runway in 48 hours.";
+        primaryCta.textContent = "Book 48h P&L Diagnostic (£495) →";
+      } else {
+        routeTitle.textContent = "£495 AI & Operations Bottleneck Audit (72h • 100% Credited)";
+        routeDesc.textContent = "Includes full workflow mapping, ROI roadmap, and 1 working mini-automation prototype (100% credited to your sprint).";
+        primaryCta.textContent = "Book 72h AI & Ops Audit (£495, 100% Credited) →";
+      }
+
+      const findings = [
+        `72h Quick-Win Prototype: ${prototypeText}`,
+        `Recommended Core Sprint: ${meta.sprint}.`,
+        `Financial Impact: Automating 65% of ${hrs}h/wk manual admin saves ~${fmtGBP(adminSavings)}/yr; recovering missed leads adds ~${fmtGBP(leadLeak)}/yr.`
+      ];
+      document.getElementById("findingsList").innerHTML = findings.map(f => `<li>${f}</li>`).join("");
+
+      const subj = encodeURIComponent(`${isPnlRoute ? "48h P&L Diagnostic" : "72h AI & Ops Audit"} Request — ${fmtGBP(totalLeak)}/yr Opportunity (${meta.name})`);
+      const body = encodeURIComponent(
+        `Hi Readuanul & Zenthra Systems Team,\n\n` +
+        `I just ran the AI & Admin Time-Leak Calculator on zenthrasystems.com/ai-audit:\n` +
+        `• Industry: ${meta.name}\n` +
+        `• Manual Admin: ${hrs} hrs/wk @ £${cost}/hr\n` +
+        `• Missed/Slow Leads: ${missed}/wk\n` +
+        `• Recoverable Admin Savings: ${fmtGBP(adminSavings)}/yr\n` +
+        `• Missed-Lead Revenue Leak: ${fmtGBP(leadLeak)}/yr\n\n` +
+        `Please send over the onboarding & invoice link for the £495 entry sprint.`
+      );
+      primaryCta.href = `mailto:connect.zenthra@gmail.com?subject=${subj}&body=${body}`;
+    }
+
+    ["industry", "adminHrs", "hourlyCost", "missedLeads", "bottleneck"].forEach(id => {
+      document.getElementById(id).addEventListener("input", update);
+    });
+    update();
+  </script>
+</body>
+</html>

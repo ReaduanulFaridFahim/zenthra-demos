@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Power BI &amp; Margin Cockpit — Zenthra Demos</title>
+  <style>
+    :root { --bg:#060a14; --surface:#0e1628; --s2:#152038; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#10b981; --amber:#f59e0b; --red:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif; background:var(--bg); color:var(--text); padding:24px 16px 64px; }
+    .container { max-width:1120px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+    .logo { font-size:19px; font-weight:800; } .logo span { color:var(--blue); }
+    .back { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:8px 14px; border:1px solid var(--border); border-radius:8px; }
+    .tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    .tab { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:10px 18px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; }
+    .tab.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:24px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .kpi-l { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; }
+    .kpi-v { font-size:26px; font-weight:800; margin:6px 0 4px; }
+    .kpi-d { font-size:12px; font-weight:700; }
+    .panel-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; }
+    @media(max-width:860px){ .panel-grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .panel h3 { font-size:14px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); margin-bottom:16px; }
+    .bar-row { margin-bottom:14px; }
+    .bar-head { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px; }
+    .bar-track { height:10px; background:var(--s2); border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--blue),#60a5fa); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { text-align:left; color:var(--muted); padding:10px 8px; border-bottom:1px solid var(--border); font-size:11px; text-transform:uppercase; }
+    td { padding:11px 8px; border-bottom:1px solid #162033; }
+    .cta { margin-top:26px; background:var(--s2); border:1px solid var(--border); border-radius:14px; padding:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .btn { background:var(--blue); color:#fff; text-decoration:none; font-weight:700; padding:12px 20px; border-radius:10px; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">ZENTHRA<span>BI COCKPIT</span></div>
+      <a href="./index.html" class="back">← Back to Demo Hub</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="render('ecom', this)">🛒 DTC &amp; eCommerce</button>
+      <button class="tab" onclick="render('hotel', this)">🏨 Hotels &amp; Hospitality</button>
+      <button class="tab" onclick="render('clinic', this)">🦷 Dental &amp; Clinics</button>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel-grid">
+      <div class="panel">
+        <h3 id="chartTitle">Channel Contribution Margin</h3>
+        <div id="bars"></div>
+      </div>
+      <div class="panel">
+        <h3 id="tableTitle">Top Profit &amp; Leak Drivers</h3>
+        <table>
+          <thead><tr><th>Segment</th><th>Revenue</th><th>Net Margin</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <strong style="font-size:16px;">Want this connected live to your Shopify, Xero, or ERP in 5–7 days?</strong>
+        <p style="font-size:13px; color:var(--muted);">Fixed-scope £1,450 Power BI Sprint • 100% client ownership • Automated daily refresh.</p>
+      </div>
+      <a href="mailto:connect.zenthra@gmail.com?subject=Executive%20Power%20BI%20Sprint%20(£1,450)" class="btn">Book £1,450 BI Sprint →</a>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      ecom: {
+        kpis: [
+          { l:"Net Revenue (30d)", v:"£184,200", d:"+14.2% vs prior 30d", c:"#10b981" },
+          { l:"True Contribution Margin", v:"24.8%", d:"After shipping, refunds & Meta/Google", c:"#10b981" },
+          { l:"Blended MER / ROAS", v:"3.42x", d:"Target >= 3.0x", c:"#60a5fa" },
+          { l:"Detected Margin Leak", v:"£3,940/mo", d:"Flagged on 2 high-return SKUs", c:"#f59e0b" }
+        ],
+        chartTitle: "Revenue & Margin by Acquisition Channel",
+        bars: [
+          { name:"Shopify Organic / Email (68% GM)", pct:86, val:"£72,400" },
+          { name:"Meta Ads Prospecting (21% Net)", pct:68, val:"£58,100" },
+          { name:"Google Shopping (19% Net)", pct:49, val:"£34,900" },
+          { name:"Amazon UK Wholesale (11% Net)", pct:28, val:"£18,800" }
+        ],
+        tableTitle: "SKU Profitability Matrix",
+        rows: [
+          ["Core Starter Bundle", "£64,100", "<span style='color:#10b981'>+31.4%</span>"],
+          ["Refill Subscription", "£49,800", "<span style='color:#10b981'>+36.2%</span>"],
+          ["Limited Edition Gift Box", "£22,300", "<span style='color:#f59e0b'>+9.1%</span>"],
+          ["Oversized Seasonal SKU", "£11,900", "<span style='color:#ef4444'>-4.2% (Leak)</span>"]
+        ]
+      },
+      hotel: {
+        kpis: [
+          { l:"Monthly Room + F&B Rev", v:"£312,500", d:"82.4% Occupancy", c:"#10b981" },
+          { l:"Net GOP Margin", v:"28.6%", d:"+3.1 pts after OTA optimization", c:"#10b981" },
+          { l:"OTA Commission Bleed", v:"£18,450/mo", d:"Booking.com / Expedia 17.5% avg", c:"#f59e0b" },
+          { l:"Direct Web + AI Bookings", v:"38.0%", d:"+11% via 24/7 AI Concierge", c:"#60a5fa" }
+        ],
+        chartTitle: "Booking Channel Net Yield",
+        bars: [
+          { name:"Direct Website & AI Voice (97% Net)", pct:78, val:"£118,750" },
+          { name:"Corporate Contract Accounts (89% Net)", pct:52, val:"£74,200" },
+          { name:"OTA Channels (82.5% Net after comm.)", pct:84, val:"£119,550" }
+        ],
+        tableTitle: "Department Margin Breakdown",
+        rows: [
+          ["Rooms Division", "£214,000", "<span style='color:#10b981'>+64.0%</span>"],
+          ["Events & Banqueting", "£54,500", "<span style='color:#10b981'>+31.5%</span>"],
+          ["All-Day Restaurant", "£44,000", "<span style='color:#f59e0b'>+8.4%</span>"]
+        ]
+      },
+      clinic: {
+        kpis: [
+          { l:"Monthly Practice Collections", v:"£96,400", d:"+9.8% MoM", c:"#10b981" },
+          { l:"Chair-Time Hourly Yield", v:"£312/hr", d:"Across 4 treatment rooms", c:"#60a5fa" },
+          { l:"Missed-Call Recovery", v:"+19 Bookings", d:"£9,120/mo recovered by AI Voice", c:"#10b981" },
+          { l:"Lab & Consumable Ratio", v:"14.2%", d:"2.1 pts above target (audit flagged)", c:"#f59e0b" }
+        ],
+        chartTitle: "Treatment Category Contribution",
+        bars: [
+          { name:"Implants & Aligners (61% Net)", pct:82, val:"£46,200" },
+          { name:"Cosmetic & Whitening (54% Net)", pct:58, val:"£28,900" },
+          { name:"Routine Hygiene & Exams (38% Net)", pct:42, val:"£21,300" }
+        ],
+        tableTitle: "Provider & Room Efficiency",
+        rows: [
+          ["Surgery 1 — Principal", "£38,500", "<span style='color:#10b981'>+41.2%</span>"],
+          ["Surgery 2 — Ortho", "£31,400", "<span style='color:#10b981'>+35.8%</span>"],
+          ["Hygienist Room", "£26,500", "<span style='color:#60a5fa'>+27.4%</span>"]
+        ]
+      }
+    };
+
+    function render(key, btn) {
+      if (btn) {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const d = DATA[key];
+      document.getElementById("kpis").innerHTML = d.kpis.map(k =>
+        `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v">${k.v}</div><div class="kpi-d" style="color:${k.c}">${k.d}</div></div>`
+      ).join("");
+      document.getElementById("chartTitle").textContent = d.chartTitle;
+      document.getElementById("bars").innerHTML = d.bars.map(b =>
+        `<div class="bar-row"><div class="bar-head"><span>${b.name}</span><span>${b.val}</span></div><div class="bar-track"><div class="bar-fill" style="width:${b.pct}%"></div></div></div>`
+      ).join("");
+      document.getElementById("tableTitle").textContent = d.tableTitle;
+      document.getElementById("tbody").innerHTML = d.rows.map(r =>
+        `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`
+      ).join("");
+    }
+    render("ecom");
+  </script>
+</body>
+</html>
